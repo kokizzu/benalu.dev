@@ -34,3 +34,14 @@ preview-room-upload:
 
 upload-room-state:
 	python3 -B scripts/publish_rooms.py upload
+.PHONY: inventory-server-config backup-server-config
+inventory-server-config:
+	python3 -B scripts/server_config_backup.py inventory
+
+backup-server-config:
+	python3 -B scripts/server_config_backup.py capture
+review-server-config-backup:
+	python3 -B scripts/server_config_backup.py review
+
+publish-server-config-backup:
+	python3 -B scripts/server_config_backup.py publish
