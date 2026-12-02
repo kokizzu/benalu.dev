@@ -45,3 +45,17 @@ review-server-config-backup:
 
 publish-server-config-backup:
 	python3 -B scripts/server_config_backup.py publish
+
+.PHONY: inspect-daily-database-backups install-daily-database-backups retire-legacy-database-backups publish-daily-database-backups
+inspect-daily-database-backups:
+	python3 -B scripts/database_backup_admin.py inspect
+install-daily-database-backups:
+	python3 -B scripts/database_backup_admin.py install
+smoke-daily-database-backups:
+	python3 -B scripts/database_backup_admin.py smoke
+test-daily-database-backups:
+	python3 -B scripts/database_backup_admin.py test
+retire-legacy-database-backups:
+	python3 -B scripts/database_backup_admin.py retire
+publish-daily-database-backups:
+	python3 -B scripts/database_backup_admin.py publish

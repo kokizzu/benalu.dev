@@ -1,6 +1,6 @@
 # Manual restoration of Benalu host configuration
 
-The configuration archive is stored under `server-config-private/` with a matching `.sha256` file. It contains credentials, TLS private keys, host keys and application environment files. Keep both files in private storage, restrict the archive to mode `0600`, and use an encrypted location for any off-host copy. The directory is ignored by Git.
+The configuration archive is stored under `server-config-private/` with a matching `.sha256` file. It contains credentials, TLS private keys, host keys and application environment files. Keep both files in private storage, restrict the archive to mode `0600`, and use an encrypted location for any off-host copy. The directory is ignored by Git. Archive paths are relative to the server root. For an unpacked private copy, extract into the Git-ignored serverBackup/ directory so /var/bla/foo.sh lands at serverBackup/var/bla/foo.sh. Keep the extraction directory mode 0700.
 
 ## Capture and scope
 
@@ -20,3 +20,11 @@ This is a configuration snapshot. Provision operating-system packages, applicati
 8. Keep the old service or a rollback copy available through cutover. Record restored files and deviations. Confirm TLS renewal, scheduled backups, application health and log routing before decommissioning the old host.
 
 No restore was performed against production when creating the snapshot.
+
+## Daily PostgreSQL exports
+
+Persistent systemd timers run daily for unleash2, yod, data3luwes, and data4luwes from 03:00 Singapore time with up to 15 minutes of random delay. The disabled legacy data2 job stays disabled. The data4 timer retries while its source DNS is unavailable.
+
+Restore the private /root/db_backup.sh connection configuration and its referenced SSH material first. Keep this file root-only. The worker reads export commands from it. Leave the old loop stopped. Restore /root/backup separately from database backup storage. Run `make install-daily-database-backups` from this checkout once the server is reachable. Run `make inspect-daily-database-backups` to check timers, archives, and journal results. `make smoke-daily-database-backups` starts the two smaller exports.
+
+The worker validates the XZ stream and PostgreSQL format before publishing. When available, pg_restore also reads the new dump. The worker prunes older files for that database only after finding three valid archives. The journal records the exact retention selection before pruning. Newer invalid files encountered during selection remain available for investigation. Failed exports leave previous archives intact.
