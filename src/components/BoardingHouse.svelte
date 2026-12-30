@@ -1,4 +1,5 @@
 <script>
+	import { daysUntilAvailable } from "../roomFeed.mjs";
 	import PopUpBoardingHouse from "./PopUpBoardingHouse.svelte";
 	import PopUpImage from "./PopUpImage.svelte";
 	import IFrameGMap from "./IFrameGMap.svelte";
@@ -30,16 +31,7 @@
 	 * @returns {string}
 	 */
 	function renderAvailability(dateString) {
-		const targetDate = new Date(dateString);
-		const today = new Date();
-
-		today.setHours(0, 0, 0, 0);
-		targetDate.setHours(0, 0, 0, 0);
-
-		const diffTime = targetDate - today;
-		const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
-
-		//`${Math.abs(diffDays)} days ago`;
+		const diffDays = daysUntilAvailable(dateString);
 		if (diffDays > 0) {
 			if (diffDays <= 1) {
 				return `<b>TOMORROW</b>`
@@ -184,9 +176,9 @@
 						<IFrameYoutube link={room.youtube_url}/>
 					{/if}
 					<button class="btn" class:available={
-							new Date(room.availableAt) <= new Date()
+							daysUntilAvailable(room.availableAt) === 0
 						} class:unavailable={
-							new Date(room.availableAt) > new Date()
+							daysUntilAvailable(room.availableAt) > 0
 						}
 							  on:click={() => {
 							roomNameToAsk = room.name;

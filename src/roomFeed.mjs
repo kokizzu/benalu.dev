@@ -1,3 +1,9 @@
+// The public feed uses Bali calendar dates (UTC+8), regardless of visitor location.
+export function daysUntilAvailable(date, now = Date.now()) {
+  const day = 86400000;
+  return Math.max(0, Date.parse(date + 'T00:00:00Z') / day - Math.floor((now + 8 * 3600000) / day));
+}
+
 export function mergeRooms(fallback, rows) {
   if (!Array.isArray(rows) || !rows.length) throw new Error('Empty room feed');
   const original = new Map(Object.values(fallback).flat().map(room => [room.name, room]));
