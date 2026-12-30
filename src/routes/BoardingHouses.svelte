@@ -1,7 +1,31 @@
 <script>
 	import BoardingHouse from "../components/BoardingHouse.svelte";
 	import GoButton from "../components/GoButton.svelte";
-	import { roomsA, roomsB, roomsC, roomsD, roomsE, roomsF, roomsG, roomsH, roomsI, roomsJ } from "../rooms.js"
+	import { onMount } from "svelte";
+	import * as fallback from "../rooms.js";
+	import { mergeRooms } from "../roomFeed.mjs";
+
+	let listing = fallback;
+	onMount(() => {
+		const controller = new AbortController();
+		let timer;
+		async function refresh() {
+			try {
+				const response = await fetch("/rooms.json", {cache: "no-store", signal: controller.signal});
+				if (!response.ok) throw new Error("Room feed unavailable");
+				listing = mergeRooms(fallback, await response.json());
+			} catch {
+				// Keep the last valid listing during outages.
+			} finally {
+				if (!controller.signal.aborted) timer = setTimeout(refresh, 300000);
+			}
+		}
+		refresh();
+		return () => {
+			controller.abort();
+			clearTimeout(timer);
+		};
+	});
 </script>
 
 <section id="BoardingHouses" class="client_section layout_padding my-4">
@@ -24,7 +48,7 @@
           "3 Shower Bathroom and Toilet", "Shared Trash Can per floor",
           "Portable Foam Bed 80x195", "Lazy Chair Divan", "Topper", "Bedsheet", "Bedcover", "Pillow", "Bolster", "2 Pillowcase", "2 Bolstercase", "KWS Meter", "Chair", "Adjustable Desk", "Doormat", "Mirror", "Wardrobe", "AC"
         ]}
-				rooms={roomsA}
+				rooms={listing.roomsA}
 			/>
 			<BoardingHouse
 				mapLink="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d782.3536318002231!2d115.17966008313937!3d-8.8034425573462!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd2455241786bc9%3A0x88e50b6325a3a7e0!2sCV%20Bersyukur%20Nalar%20Luas!5e0!3m2!1sen!2sid!4v1702142548984!5m2!1sen!2sid"
@@ -34,7 +58,7 @@
           "3 Shower Bathroom and Toilet", "Shared Trash Can per floor",
           "Portable Foam Bed 80x195", "Lazy Chair Divan", "Topper", "Bedsheet", "Bedcover", "Pillow", "Bolster", "2 Pillowcase", "2 Bolstercase", "KWS Meter", "Chair", "Adjustable Desk", "Doormat", "Mirror", "Wardrobe", "AC"
         ]}
-				rooms={roomsB}
+				rooms={listing.roomsB}
 			/>
 			<BoardingHouse
 				mapLink="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d782.3536318002231!2d115.17966008313937!3d-8.8034425573462!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd2455241786bc9%3A0x88e50b6325a3a7e0!2sCV%20Bersyukur%20Nalar%20Luas!5e0!3m2!1sen!2sid!4v1702142548984!5m2!1sen!2sid"
@@ -44,7 +68,7 @@
           "3 Shower Bathroom and Toilet", "Shared Trash Can per floor",
           "Portable Foam Bed 80x195", "Lazy Chair Divan", "Topper", "Bedsheet", "Bedcover", "Pillow", "Bolster", "2 Pillowcase", "2 Bolstercase", "KWS Meter", "Chair", "Adjustable Desk", "Doormat", "Mirror", "Wardrobe", "AC"
         ]}
-				rooms={roomsC}
+				rooms={listing.roomsC}
 			/>
 			<BoardingHouse
 				mapLink="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d1971.4212310185662!2d115.1808988!3d-8.8008672!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd2451f0a3c4c21%3A0x56771eec9c453d77!2sKost%20JC!5e0!3m2!1sen!2sid!4v1730472401001!5m2!1sen!2sid"
@@ -54,7 +78,7 @@
           "2 Shower Bathroom and Toilet", "Shared Trash Can", "Free Electricity (500K per month per floor)",
           "Portable Foam Bed 80x195", "Lazy Chair Divan", "Topper", "Bedsheet", "Bedcover", "Pillow", "Bolster", "2 Pillowcase", "2 Bolstercase", "KWS Meter", "Chair", "Adjustable Desk", "Doormat", "Mirror", "Wardrobe", "AC"
         ]}
-				rooms={roomsD}
+				rooms={listing.roomsD}
 			/>
 			<BoardingHouse
 				mapLink="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d1971.4212310185662!2d115.1808988!3d-8.8008672!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd2451f0a3c4c21%3A0x56771eec9c453d77!2sKost%20JC!5e0!3m2!1sen!2sid!4v1730472401001!5m2!1sen!2sid"
@@ -64,7 +88,7 @@
           "1 Shower Bathroom", "1 Toilet", "Shared Trash Can", "Free Electricity (1mio per month)",
           "Portable Foam Bed 80x195", "Lazy Chair Divan", "Topper", "Bedsheet", "Bedcover", "Pillow", "Bolster", "2 Pillowcase", "2 Bolstercase", "KWS Meter", "Chair", "Adjustable Desk", "Doormat", "Mirror", "Wardrobe", "AC"
         ]}
-				rooms={roomsE}
+				rooms={listing.roomsE}
 				/>
 			<BoardingHouse
 				mapLink="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d1971.4212310185662!2d115.1808988!3d-8.8008672!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd2451f0a3c4c21%3A0x56771eec9c453d77!2sKost%20JC!5e0!3m2!1sen!2sid!4v1730472401001!5m2!1sen!2sid"
@@ -74,7 +98,7 @@
           "1 Shower Bathroom", "1 Toilet", "Shared Trash Can", "Free Electricity (1mio per month)",
           "Portable Foam Bed 80x195", "Lazy Chair Divan", "Topper", "Bedsheet", "Bedcover", "Pillow", "Bolster", "2 Pillowcase", "2 Bolstercase", "KWS Meter", "Chair", "Adjustable Desk", "Doormat", "Mirror", "Wardrobe", "AC"
         ]}
-				rooms={roomsF}
+				rooms={listing.roomsF}
 				/>
 			<BoardingHouse
 				mapLink="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d1971.4212310185662!2d115.1808988!3d-8.8008672!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd2451f0a3c4c21%3A0x56771eec9c453d77!2sKost%20JC!5e0!3m2!1sen!2sid!4v1730472401001!5m2!1sen!2sid"
@@ -84,7 +108,7 @@
           "WiFi", "CCTV", "2 ShowerBathroom and Toilet", "Shared Trash Can", "Free Electricity (500K per month)",
           "Portable Foam Bed 80x195", "Lazy Chair Divan", "Topper", "Bedsheet", "Bedcover", "Pillow", "Bolster", "2 Pillowcase", "2 Bolstercase", "KWS Meter", "Chair", "Adjustable Desk", "Doormat", "Mirror", "Wardrobe", "AC"
         ]}
-				rooms={roomsG}
+				rooms={listing.roomsG}
 			/>
 			<BoardingHouse
 				mapLink="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d1971.4212310185662!2d115.1808988!3d-8.8008672!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd2451f0a3c4c21%3A0x56771eec9c453d77!2sKost%20JC!5e0!3m2!1sen!2sid!4v1730472401001!5m2!1sen!2sid"
@@ -94,7 +118,7 @@
           "4 ShowerBathroom and Toilet", "Shared Trash Can",
           "Portable Foam Bed 80x195", "Lazy Chair Divan", "Topper", "Bedsheet", "Bedcover", "Pillow", "Bolster", "2 Pillowcase", "2 Bolstercase", "KWS Meter", "Chair", "Adjustable Desk", "Doormat", "Mirror", "Wardrobe", "AC"
         ]}
-				rooms={roomsH}
+				rooms={listing.roomsH}
 			/>
 			<BoardingHouse
 				mapLink="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d1971.4212310185662!2d115.1808988!3d-8.8008672!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd2451f0a3c4c21%3A0x56771eec9c453d77!2sKost%20JC!5e0!3m2!1sen!2sid!4v1730472401001!5m2!1sen!2sid"
@@ -104,7 +128,7 @@
           "4 ShowerBathroom and Toilet", "Shared Trash Can",
           "Portable Foam Bed 80x195", "Lazy Chair Divan", "Topper", "Bedsheet", "Bedcover", "Pillow", "Bolster", "2 Pillowcase", "2 Bolstercase", "KWS Meter", "Chair", "Adjustable Desk", "Doormat", "Mirror", "Wardrobe", "AC"
         ]}
-				rooms={roomsI}
+				rooms={listing.roomsI}
 			/>
 			<BoardingHouse
 				mapLink="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d1971.4212310185662!2d115.1808988!3d-8.8008672!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd2451f0a3c4c21%3A0x56771eec9c453d77!2sKost%20JC!5e0!3m2!1sen!2sid!4v1730472401001!5m2!1sen!2sid"
@@ -114,7 +138,7 @@
           "1 ShowerBathroom and Toilet", "Shared Trash Can", "Free Electricity (500K per month)",
           "Portable Foam Bed 80x195", "Lazy Chair Divan", "Topper", "Bedsheet", "Bedcover", "Pillow", "Bolster", "2 Pillowcase", "2 Bolstercase", "KWS Meter", "Chair", "Adjustable Desk", "Doormat", "Mirror", "Wardrobe", "AC"
         ]}
-				rooms={roomsJ}
+				rooms={listing.roomsJ}
 			/>
 		</div>
 	</div>

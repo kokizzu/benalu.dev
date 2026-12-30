@@ -17,6 +17,15 @@ verify-room-state:
 test-room-state:
 	python3 -B scripts/test_room_state.py
 
+# Periodic Kostjc room feed
+.PHONY: test-room-feed preview-room-feed install-room-feed verify-room-feed build-room-feed
+test-room-feed:
+	python3 -B scripts/test_room_feed.py
+	node scripts/test_room_feed.mjs
+
+preview-room-feed install-room-feed verify-room-feed build-room-feed:
+	python3 -B scripts/room_feed_admin.py $(patsubst %-room-feed,%,$@)
+
 inspect-price-units:
 	python3 -B scripts/room_state.py units
 
